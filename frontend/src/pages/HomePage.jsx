@@ -1,19 +1,148 @@
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero.jsx';
 import ArrowIcon from '../components/ArrowIcon.jsx';
+import residentialImage from '../assets/residential.jpg.jpg';
+import villaImage from '../assets/villa.jpg.jpg';
+import renovationImage from '../assets/renovation.jpg.jpg';
+import cedarHouseImage from '../assets/project-villa-1.jpg';
+import pacificVillaImage from '../assets/project-residential-1.jpg';
+import pineRidgeImage from '../assets/project-villa-2.jpg';
 
-// Adds the shared button style to a navigation link.
-function ButtonLink({ to, children, light = false }) {
-  return <Link className={"inline-flex min-h-[52px] items-center justify-center gap-[23px] rounded-[3px] border px-[22px] text-[14px] font-semibold no-underline transition duration-200 hover:-translate-y-px " + (light ? "border-paper bg-paper text-green hover:bg-[#e6ecdf]" : "border-green bg-green text-white hover:bg-green-dark")} to={to}>{children}<ArrowIcon /></Link>;
+const services = [
+  {
+    number: '01',
+    title: 'Residential Construction',
+    description: 'Thoughtful homes shaped around the way you want to live.',
+    image: residentialImage,
+  },
+  {
+    number: '02',
+    title: 'Luxury Villa Construction',
+    description: 'Distinctive villas with care in every considered detail.',
+    image: villaImage,
+  },
+  {
+    number: '03',
+    title: 'Home Renovation',
+    description: 'Fresh possibilities for the home you already love.',
+    image: renovationImage,
+  },
+];
+
+const projects = [
+  {
+    category: 'Residential',
+    location: 'Portland, Oregon',
+    name: 'The Cedar House',
+    description: 'A warm, light-filled home made for family life.',
+    image: cedarHouseImage,
+  },
+  {
+    category: 'Luxury Villa',
+    location: 'Santa Barbara, California',
+    name: 'Pacific View Villa',
+    description: 'A calm coastal retreat with generous open spaces.',
+    image: pacificVillaImage,
+  },
+  {
+    category: 'Residential',
+    location: 'Bend, Oregon',
+    name: 'Pine Ridge Home',
+    description: 'A modern home shaped around its woodland setting.',
+    image: pineRidgeImage,
+  },
+];
+
+// Shows a service preview card.
+function ServiceCard({ service }) {
+  return <article className="overflow-hidden border border-line bg-paper">
+    <div className="aspect-[1.65] overflow-hidden bg-[#e9ede4]">
+      <img className="h-full w-full object-cover" src={service.image} alt={`${service.title} project`} />
+    </div>
+    <div className="min-h-[190px] p-[24px] max-[760px]:min-h-0 max-[760px]:p-[22px]">
+      <span className="text-[11px] font-bold tracking-[.12em] text-green">{service.number}</span>
+      <h3 className="mt-4 mb-2 font-display text-[20px] font-semibold leading-[1.25] tracking-[-.03em]">{service.title}</h3>
+      <p className="m-0 text-[13px] leading-6 text-muted">{service.description}</p>
+    </div>
+  </article>;
 }
 
-// Shows the home page sections about the company and its services.
+// Shows a project preview card.
+function ProjectCard({ project }) {
+  return <article className="overflow-hidden border border-line bg-paper">
+    <div className="aspect-[1.65] overflow-hidden bg-[#e9ede4]">
+      <img className="h-full w-full object-cover" src={project.image} alt={`${project.name} project`} />
+    </div>
+    <div className="min-h-[205px] p-[24px] max-[760px]:min-h-0 max-[760px]:p-[22px]">
+      <span className="mb-3 inline-block bg-[#e9ede4] px-3 py-[6px] text-[10px] font-bold uppercase tracking-[.12em] text-green">{project.category}</span>
+      <p className="mb-2 text-[11px] text-muted">{project.location}</p>
+      <h3 className="mb-2 font-display text-[20px] font-semibold leading-[1.25] tracking-[-.03em]">{project.name}</h3>
+      <p className="m-0 truncate text-[13px] leading-6 text-muted">{project.description}</p>
+    </div>
+  </article>;
+}
+
+// Shows the home page sections below the hero.
 export default function HomePage() {
   return <main>
     <Hero />
-    <section className="grid grid-cols-2 items-start gap-[10vw] bg-paper px-[max(10vw,32px)] py-[100px] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:px-[26px] max-[760px]:py-[68px]"><div><p className="mb-[18px] text-[10px] font-bold uppercase tracking-[.16em] text-green">A little about us</p><h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Good work begins with listening.</h2></div><div className="max-w-[500px] text-[16px] text-muted"><p className="mt-[5px] mb-[22px]">Every project is different. We take the time to understand what matters to you, explain the next steps clearly, and bring care and craft to every part of the build.</p><Link className="inline-flex items-center gap-1 border-b border-[#aebdb0] pb-[5px] text-[14px] font-bold text-green no-underline" to="/contact">Request a quote <ArrowIcon /></Link></div></section>
-    <section className="bg-[#e9ede4] px-[max(10vw,32px)] py-[100px] max-[760px]:px-[26px] max-[760px]:py-[68px]"><div className="mb-10 flex items-end justify-between gap-[30px] max-[760px]:items-start max-[760px]:flex-col max-[760px]:gap-[13px]"><div><p className="mb-[18px] text-[10px] font-bold uppercase tracking-[.16em] text-green">What we do</p><h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Room to make it yours.</h2></div><p className="mb-1 max-w-[270px] text-[13px] text-muted">Our full service details are coming soon.</p></div><div className="grid grid-cols-3 gap-4 max-[760px]:grid-cols-1"><article className="min-h-[220px] border border-line bg-paper p-[26px] max-[760px]:min-h-[170px]"><span className="text-[11px] tracking-[.12em] text-green">01</span><h3 className="mt-9 mb-2 font-display text-[22px] font-semibold tracking-[-.03em] max-[760px]:mt-[25px]">New builds</h3><p className="max-w-[280px] text-[13px] text-muted">Thoughtful homes designed around the way you want to live.</p></article><article className="min-h-[220px] border border-line bg-paper p-[26px] max-[760px]:min-h-[170px]"><span className="text-[11px] tracking-[.12em] text-green">02</span><h3 className="mt-9 mb-2 font-display text-[22px] font-semibold tracking-[-.03em] max-[760px]:mt-[25px]">Renovations</h3><p className="max-w-[280px] text-[13px] text-muted">Fresh possibilities for the home you already love.</p></article><article className="min-h-[220px] border border-line bg-paper p-[26px] max-[760px]:min-h-[170px]"><span className="text-[11px] tracking-[.12em] text-green">03</span><h3 className="mt-9 mb-2 font-display text-[22px] font-semibold tracking-[-.03em] max-[760px]:mt-[25px]">Extensions</h3><p className="max-w-[280px] text-[13px] text-muted">More space, carefully connected to what's already there.</p></article></div></section>
-    <section className="bg-paper px-[max(10vw,32px)] py-[100px] max-[760px]:px-[26px] max-[760px]:py-[68px]"><p className="mb-[18px] text-[10px] font-bold uppercase tracking-[.16em] text-green">How we work</p><h2 className="mb-[45px] font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Clear steps. No guesswork.</h2><div className="grid grid-cols-3 gap-[35px] max-[760px]:grid-cols-1 max-[760px]:gap-[22px]"><article className="border-t border-[#bdc8bc] pt-[18px]"><span className="text-[12px] font-bold text-green">01</span><h3 className="mt-5 mb-2 font-display text-[19px] font-semibold tracking-[-.03em]">Tell us your idea</h3><p className="max-w-[280px] text-[13px] text-muted">Share what you have in mind, even if it's still taking shape.</p></article><article className="border-t border-[#bdc8bc] pt-[18px]"><span className="text-[12px] font-bold text-green">02</span><h3 className="mt-5 mb-2 font-display text-[19px] font-semibold tracking-[-.03em]">Make a plan</h3><p className="max-w-[280px] text-[13px] text-muted">We'll talk through the scope, timing, and practical next steps.</p></article><article className="border-t border-[#bdc8bc] pt-[18px]"><span className="text-[12px] font-bold text-green">03</span><h3 className="mt-5 mb-2 font-display text-[19px] font-semibold tracking-[-.03em]">Build with confidence</h3><p className="max-w-[280px] text-[13px] text-muted">We keep you informed as your project moves forward.</p></article></div></section>
-    <section className="flex items-center justify-between gap-[25px] bg-green px-[max(10vw,32px)] py-[54px] text-white max-[760px]:items-start max-[760px]:flex-col max-[760px]:px-[26px] max-[760px]:py-[42px]"><div><p className="mb-[10px] text-[10px] font-bold uppercase tracking-[.16em] text-lime">Have a project in mind?</p><h2 className="m-0 font-serif text-[42px] leading-[1.15] font-medium tracking-[-.035em] max-[760px]:text-[37px]">Let's make a start.</h2></div><ButtonLink to="/contact" light>Request a quote</ButtonLink></section>
+
+    <section className="grid grid-cols-2 items-center gap-[10vw] bg-paper px-[max(10vw,32px)] py-[85px] max-[760px]:grid-cols-1 max-[760px]:gap-5 max-[760px]:px-[26px] max-[760px]:py-[58px]">
+      <div>
+        <p className="eyebrow">A little about us</p>
+        <h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Good work begins with listening.</h2>
+      </div>
+      <div className="max-w-[500px] text-[15px] leading-7 text-muted">
+        <p className="mt-0 mb-5">We take time to understand what matters to you, then bring care and clear communication to every part of the build.</p>
+        <Link className="inline-flex items-center gap-1 border-b border-[#aebdb0] pb-[5px] text-[14px] font-bold text-green no-underline" to="/about">Learn more <ArrowIcon /></Link>
+      </div>
+    </section>
+
+    <section className="bg-[#e9ede4] px-[max(10vw,32px)] py-[80px] max-[760px]:px-[26px] max-[760px]:py-[58px]">
+      <div className="mb-9 flex items-end justify-between gap-5 max-[760px]:items-start max-[760px]:flex-col">
+        <div>
+          <p className="eyebrow">What we do</p>
+          <h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Room to make it yours.</h2>
+        </div>
+        <Link className="inline-flex items-center gap-1 border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/services">View all services <ArrowIcon /></Link>
+      </div>
+      <div className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
+        {services.map((service) => <ServiceCard key={service.title} service={service} />)}
+      </div>
+    </section>
+
+    <section className="bg-paper px-[max(10vw,32px)] py-[80px] max-[760px]:px-[26px] max-[760px]:py-[58px]">
+      <div className="mb-9">
+        <p className="eyebrow">Why choose us</p>
+        <h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">A steady team, from start to finish.</h2>
+      </div>
+      <div className="grid grid-cols-4 gap-5 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
+        <article className="border-t border-[#bdc8bc] pt-5"><span className="text-[11px] font-bold tracking-[.12em] text-green">01</span><h3 className="mt-3 mb-2 font-display text-[18px] font-semibold">Quality</h3><p className="m-0 text-[13px] leading-6 text-muted">Careful work and dependable materials at every stage.</p></article>
+        <article className="border-t border-[#bdc8bc] pt-5"><span className="text-[11px] font-bold tracking-[.12em] text-green">02</span><h3 className="mt-3 mb-2 font-display text-[18px] font-semibold">On-time delivery</h3><p className="m-0 text-[13px] leading-6 text-muted">Clear plans help keep work moving and expectations aligned.</p></article>
+        <article className="border-t border-[#bdc8bc] pt-5"><span className="text-[11px] font-bold tracking-[.12em] text-green">03</span><h3 className="mt-3 mb-2 font-display text-[18px] font-semibold">Trusted execution</h3><p className="m-0 text-[13px] leading-6 text-muted">A reliable team takes responsibility for each detail.</p></article>
+        <article className="border-t border-[#bdc8bc] pt-5"><span className="text-[11px] font-bold tracking-[.12em] text-green">04</span><h3 className="mt-3 mb-2 font-display text-[18px] font-semibold">Clear communication</h3><p className="m-0 text-[13px] leading-6 text-muted">You stay informed as your project takes shape.</p></article>
+      </div>
+    </section>
+
+    <section className="bg-[#e9ede4] px-[max(10vw,32px)] py-[80px] max-[760px]:px-[26px] max-[760px]:py-[58px]">
+      <div className="mb-9 flex items-end justify-between gap-5 max-[760px]:items-start max-[760px]:flex-col">
+        <div>
+          <p className="eyebrow">Selected work</p>
+          <h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Made to last.</h2>
+        </div>
+        <Link className="inline-flex items-center gap-1 border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/projects">View all projects <ArrowIcon /></Link>
+      </div>
+      <div className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
+        {projects.map((project) => <ProjectCard key={project.name} project={project} />)}
+      </div>
+    </section>
+
+    <section className="flex items-center justify-between gap-[25px] bg-green px-[max(10vw,32px)] py-[54px] text-white max-[760px]:items-start max-[760px]:flex-col max-[760px]:px-[26px] max-[760px]:py-[42px]">
+      <div>
+        <p className="mb-[10px] text-[10px] font-bold uppercase tracking-[.16em] text-lime">Have a project in mind?</p>
+        <h2 className="m-0 font-serif text-[42px] leading-[1.15] font-medium tracking-[-.035em] max-[760px]:text-[37px]">Let's make a start.</h2>
+      </div>
+      <Link className="inline-flex min-h-[52px] items-center justify-center gap-[23px] rounded-[3px] border border-paper bg-paper px-[22px] text-[14px] font-semibold text-green no-underline transition duration-200 hover:-translate-y-px hover:bg-[#e6ecdf]" to="/contact">Request a quote <ArrowIcon /></Link>
+    </section>
   </main>;
 }
