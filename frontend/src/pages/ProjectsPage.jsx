@@ -19,8 +19,8 @@ const projects = [
   {
     category: 'Luxury Villa',
     location: 'Santa Barbara, California',
-    name: 'Pacific View Villa',
-    description: 'A calm coastal retreat with generous open spaces.',
+    name: 'Modern Terrace Villa',
+    description: 'A contemporary villa built around a spacious outdoor terrace.',
     image: residentialOne,
   },
   {
