@@ -53,7 +53,7 @@ function ServiceCard({ service, index }) {
       <span className="mb-4 text-[11px] font-bold tracking-[.12em] text-green">{number}</span>
       <h2 className="mb-3 font-display text-[21px] font-semibold leading-[1.25] tracking-[-.03em]">{service.title}</h2>
       <p className="mb-6 text-[13px] leading-6 text-muted">{service.description}</p>
-      <Link className="mt-auto inline-flex items-center gap-2 self-start border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/contact">Request a quote <ArrowIcon /></Link>
+      <Link className="mt-auto inline-flex items-center gap-2 self-start border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/request-quote">Request a quote <ArrowIcon /></Link>
     </div>
   </article>;
 }
@@ -82,7 +82,7 @@ export default function ServicesPage() {
         <p className="mb-[10px] text-[10px] font-bold uppercase tracking-[.16em] text-lime">Ready to get started?</p>
         <h2 className="m-0 font-serif text-[42px] leading-[1.15] font-medium tracking-[-.035em] max-[760px]:text-[37px]">Tell us about your project.</h2>
       </div>
-      <Link className="inline-flex min-h-[52px] items-center justify-center gap-[23px] rounded-[3px] border border-paper bg-paper px-[22px] text-[14px] font-semibold text-green no-underline transition duration-200 hover:-translate-y-px hover:bg-[#e6ecdf]" to="/contact">Request a quote <ArrowIcon /></Link>
+      <Link className="inline-flex min-h-[52px] items-center justify-center gap-[23px] rounded-[3px] border border-paper bg-paper px-[22px] text-[14px] font-semibold text-green no-underline transition duration-200 hover:-translate-y-px hover:bg-[#e6ecdf]" to="/request-quote">Request a quote <ArrowIcon /></Link>
     </section>
   </main>;
 }

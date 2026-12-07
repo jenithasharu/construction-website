@@ -66,7 +66,7 @@ function ProjectCard({ project }) {
       <p className="mb-2 text-[11px] text-muted">{project.location}</p>
       <h2 className="mb-2 font-display text-[21px] font-semibold leading-[1.25] tracking-[-.03em]">{project.name}</h2>
       <p className="mb-6 truncate text-[13px] leading-6 text-muted">{project.description}</p>
-      <Link className="mt-auto inline-flex items-center gap-2 self-start border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/contact">Request a quote <ArrowIcon /></Link>
+      <Link className="mt-auto inline-flex items-center gap-2 self-start border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/request-quote">Request a quote <ArrowIcon /></Link>
     </div>
   </article>;
 }

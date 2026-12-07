@@ -142,7 +142,7 @@ export default function HomePage() {
         <p className="mb-[10px] text-[10px] font-bold uppercase tracking-[.16em] text-lime">Have a project in mind?</p>
         <h2 className="m-0 font-serif text-[42px] leading-[1.15] font-medium tracking-[-.035em] max-[760px]:text-[37px]">Let's make a start.</h2>
       </div>
-      <Link className="inline-flex min-h-[52px] items-center justify-center gap-[23px] rounded-[3px] border border-paper bg-paper px-[22px] text-[14px] font-semibold text-green no-underline transition duration-200 hover:-translate-y-px hover:bg-[#e6ecdf]" to="/contact">Request a quote <ArrowIcon /></Link>
+      <Link className="inline-flex min-h-[52px] items-center justify-center gap-[23px] rounded-[3px] border border-paper bg-paper px-[22px] text-[14px] font-semibold text-green no-underline transition duration-200 hover:-translate-y-px hover:bg-[#e6ecdf]" to="/request-quote">Request a quote <ArrowIcon /></Link>
     </section>
   </main>;
 }
