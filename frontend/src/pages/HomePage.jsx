@@ -1,33 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero.jsx';
 import ArrowIcon from '../components/ArrowIcon.jsx';
-import residentialImage from '../assets/residential.jpg.jpg';
-import villaImage from '../assets/villa.jpg.jpg';
-import renovationImage from '../assets/renovation.jpg.jpg';
 import cedarHouseImage from '../assets/project-villa-1.jpg';
 import pacificVillaImage from '../assets/project-residential-1.jpg';
 import pineRidgeImage from '../assets/project-villa-2.jpg';
 
-const services = [
-  {
-    number: '01',
-    title: 'Residential Construction',
-    description: 'Thoughtful homes shaped around the way you want to live.',
-    image: residentialImage,
-  },
-  {
-    number: '02',
-    title: 'Luxury Villa Construction',
-    description: 'Distinctive villas with care in every considered detail.',
-    image: villaImage,
-  },
-  {
-    number: '03',
-    title: 'Home Renovation',
-    description: 'Fresh possibilities for the home you already love.',
-    image: renovationImage,
-  },
-];
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const projects = [
   {
@@ -54,13 +33,13 @@ const projects = [
 ];
 
 // Shows a service preview card.
-function ServiceCard({ service }) {
+function ServiceCard({ service, index }) {
   return <article className="overflow-hidden border border-line bg-paper">
     <div className="aspect-[1.65] overflow-hidden bg-[#e9ede4]">
-      <img className="h-full w-full object-cover" src={service.image} alt={`${service.title} project`} />
+      <img className="h-full w-full object-cover" src={service.imageUrl} alt={`${service.title} project`} />
     </div>
     <div className="min-h-[190px] p-[24px] max-[760px]:min-h-0 max-[760px]:p-[22px]">
-      <span className="text-[11px] font-bold tracking-[.12em] text-green">{service.number}</span>
+      <span className="text-[11px] font-bold tracking-[.12em] text-green">{String(index + 1).padStart(2, '0')}</span>
       <h3 className="mt-4 mb-2 font-display text-[20px] font-semibold leading-[1.25] tracking-[-.03em]">{service.title}</h3>
       <p className="m-0 text-[13px] leading-6 text-muted">{service.description}</p>
     </div>
@@ -84,6 +63,24 @@ function ProjectCard({ project }) {
 
 // Shows the home page sections below the hero.
 export default function HomePage() {
+  const [services, setServices] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState(false);
+
+  // Load the latest service cards from the backend.
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/api/services`)
+      .then((response) => {
+        if (!response.ok) throw new Error('Service request failed');
+        return response.json();
+      })
+      .then((result) => { if (active) setServices(result.services || []); })
+      .catch(() => { if (active) setServicesError(true); })
+      .finally(() => { if (active) setServicesLoading(false); });
+    return () => { active = false; };
+  }, []);
+
   return <main>
     <Hero />
 
@@ -107,7 +104,10 @@ export default function HomePage() {
         <Link className="inline-flex items-center gap-1 border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/services">View all services <ArrowIcon /></Link>
       </div>
       <div className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
-        {services.map((service) => <ServiceCard key={service.title} service={service} />)}
+        {servicesLoading && <p className="col-span-full py-8 text-sm text-muted">Loading services…</p>}
+        {!servicesLoading && servicesError && <p role="alert" className="col-span-full rounded border border-line bg-paper px-5 py-6 text-sm text-muted">We couldn’t load our services right now. Please try again soon.</p>}
+        {!servicesLoading && !servicesError && services.length === 0 && <p className="col-span-full rounded border border-line bg-paper px-5 py-6 text-sm text-muted">Our services are being updated. Please check back soon.</p>}
+        {!servicesLoading && !servicesError && services.slice(0, 3).map((service, index) => <ServiceCard key={service._id || service.title} service={service} index={index} />)}
       </div>
     </section>
 

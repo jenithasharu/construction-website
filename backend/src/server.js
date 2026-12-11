@@ -17,7 +17,7 @@ app.use(express.json({ limit: '20kb' }));
 // Keep one uploaded image in memory and reject large or non-image files.
 const uploadImage = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, callback) => {
     if (!file.mimetype.startsWith('image/')) return callback(new Error('Only image files are allowed.'));
     return callback(null, true);
@@ -226,7 +226,10 @@ app.post('/api/admin/upload', requireAdminToken, uploadImage.single('image'), as
 
   try {
     const result = await new Promise((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream({ folder: 'northline/enquiries' }, (error, uploadedImage) => {
+      const stream = cloudinary.uploader.upload_stream({
+        folder: 'northline/enquiries',
+        transformation: { width: 1600, crop: 'limit', quality: 'auto', fetch_format: 'auto' },
+      }, (error, uploadedImage) => {
         if (error) return reject(error);
         return resolve(uploadedImage);
       });
@@ -293,7 +296,7 @@ app.post('/api/enquiries', async (req, res) => {
 app.use((error, _req, res, _next) => {
   if (error instanceof multer.MulterError) {
     const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
-    return res.status(status).json({ error: status === 413 ? 'Image must be 5 MB or smaller.' : 'Please upload one image at a time.' });
+    return res.status(status).json({ error: status === 413 ? 'Image must be 10 MB or smaller.' : 'Please upload one image at a time.' });
   }
   if (error.message === 'Only image files are allowed.') {
     return res.status(400).json({ error: error.message });

@@ -1,45 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ArrowIcon from '../components/ArrowIcon.jsx';
-import residentialImage from '../assets/residential.jpg.jpg';
-import villaImage from '../assets/villa.jpg.jpg';
-import commercialImage from '../assets/commercial.jpg.jpg';
-import renovationImage from '../assets/renovation.jpg.jpg';
-import interiorImage from '../assets/interior.jpg.jpg';
-import architectureImage from '../assets/architecture.jpg.jpg';
 
-// Lists the services Northline can help with.
-const services = [
-  {
-    title: 'Residential Construction',
-    description: 'Thoughtful new homes, planned around your needs and built for everyday life.',
-    image: residentialImage,
-  },
-  {
-    title: 'Luxury Villa Construction',
-    description: 'Distinctive villas shaped around your vision, with care in every detail.',
-    image: villaImage,
-  },
-  {
-    title: 'Commercial Building Construction',
-    description: 'Practical, welcoming spaces designed to support your business.',
-    image: commercialImage,
-  },
-  {
-    title: 'Home Renovation',
-    description: 'Give your home a fresh start while making the most of what you love.',
-    image: renovationImage,
-  },
-  {
-    title: 'Interior Design',
-    description: 'Bring rooms together with considered finishes, materials, and details.',
-    image: interiorImage,
-  },
-  {
-    title: 'Architectural Planning',
-    description: 'Turn early ideas into clear plans for a well-considered project.',
-    image: architectureImage,
-  },
-];
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 // Shows a service card with its own project image.
 function ServiceCard({ service, index }) {
@@ -47,7 +10,7 @@ function ServiceCard({ service, index }) {
 
   return <article className="overflow-hidden border border-line bg-paper">
     <div className="relative aspect-[1.65] overflow-hidden bg-[#e9ede4]">
-      <img className="h-full w-full object-cover" src={service.image} alt={`${service.title} project`} />
+      <img className="h-full w-full object-cover" src={service.imageUrl} alt={`${service.title} project`} />
     </div>
     <div className="flex min-h-[225px] flex-col p-[25px] max-[760px]:min-h-0 max-[760px]:p-[22px]">
       <span className="mb-4 text-[11px] font-bold tracking-[.12em] text-green">{number}</span>
@@ -60,6 +23,24 @@ function ServiceCard({ service, index }) {
 
 // Shows the service list and a link to start an enquiry.
 export default function ServicesPage() {
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Load the services managed in the admin workspace.
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/api/services`)
+      .then((response) => {
+        if (!response.ok) throw new Error('Services are unavailable right now. Please try again soon.');
+        return response.json();
+      })
+      .then((result) => { if (active) setServices(result.services || []); })
+      .catch(() => { if (active) setError('We couldn’t load our services right now. Please try again soon.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
   return <main>
     <section className="bg-[#eef0e8] px-[max(10vw,32px)] pt-[75px] pb-[60px] max-[760px]:px-[26px] max-[760px]:pt-[58px] max-[760px]:pb-[42px]">
       <p className="eyebrow">Services</p>
@@ -73,7 +54,10 @@ export default function ServicesPage() {
         <h2 className="m-0 font-serif text-[clamp(32px,4vw,46px)] leading-[1.15] font-medium tracking-[-.035em]">Built around your project.</h2>
       </div>
       <div className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
-        {services.map((service, index) => <ServiceCard key={service.title} service={service} index={index} />)}
+        {loading && <p className="col-span-full py-8 text-sm text-muted">Loading services…</p>}
+        {!loading && error && <p role="alert" className="col-span-full rounded border border-line bg-white px-5 py-6 text-sm text-muted">{error}</p>}
+        {!loading && !error && services.length === 0 && <p className="col-span-full rounded border border-line bg-white px-5 py-6 text-sm text-muted">Our services are being updated. Please check back soon.</p>}
+        {!loading && !error && services.map((service, index) => <ServiceCard key={service._id || service.title} service={service} index={index} />)}
       </div>
     </section>
 

@@ -19,7 +19,7 @@ function getAdminUsername() {
 export default function DashboardLayout({ children, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const pageTitle = pathname.startsWith('/enquiries/') ? 'Enquiry details' : pathname === '/dashboard' ? 'Dashboard' : 'Enquiries';
+  const pageTitle = pathname.startsWith('/enquiries/') ? 'Enquiry details' : pathname === '/dashboard' ? 'Dashboard' : pathname.startsWith('/services') ? 'Services' : 'Enquiries';
   const username = getAdminUsername();
 
   const navClass = ({ isActive }) => `flex items-center rounded-xl px-4 py-3 text-sm font-semibold no-underline transition ${isActive ? 'bg-lime/60 text-green' : 'text-muted hover:bg-white hover:text-ink'}`;
@@ -40,6 +40,7 @@ export default function DashboardLayout({ children, onLogout }) {
         <nav aria-label="Main navigation" className="space-y-2">
           <NavLink to="/dashboard" className={navClass} onClick={() => setMenuOpen(false)}>Dashboard</NavLink>
           <NavLink to="/enquiries" className={({ isActive }) => navClass({ isActive: isActive || pathname.startsWith('/enquiries/') })} onClick={() => setMenuOpen(false)}>Enquiries</NavLink>
+          <NavLink to="/services" className={navClass} onClick={() => setMenuOpen(false)}>Services</NavLink>
         </nav>
 
         <button onClick={onLogout} className="mt-auto rounded-xl px-4 py-3 text-left text-sm font-semibold text-muted transition hover:bg-paper hover:text-green">Logout</button>

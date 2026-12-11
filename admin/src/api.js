@@ -18,3 +18,18 @@ export async function apiRequest(path, options = {}) {
   if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
   return result;
 }
+
+// Send an image as form data so the browser can add the correct content type.
+export async function apiUpload(path, formData) {
+  const token = getValidToken();
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const response = await fetch(`${API_URL}${path}`, { method: 'POST', headers, body: formData });
+  const result = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    clearToken();
+    window.location.assign('/login');
+    throw new Error('Your login has expired. Please sign in again.');
+  }
+  if (!response.ok) throw new Error(result.error || 'The image could not be uploaded.');
+  return result;
+}
