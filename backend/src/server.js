@@ -2,6 +2,8 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
+import multer from 'multer';
+import { v2 as cloudinary } from 'cloudinary';
 import { createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 
 // Create the web server and choose its port from the environment or a local default.
@@ -11,6 +13,23 @@ const port = Number(process.env.PORT) || 3000;
 // Allow the website to call this server and read JSON request bodies.
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '20kb' }));
+
+// Keep one uploaded image in memory and reject large or non-image files.
+const uploadImage = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (!file.mimetype.startsWith('image/')) return callback(new Error('Only image files are allowed.'));
+    return callback(null, true);
+  },
+});
+
+// Use the Cloudinary credentials supplied in the backend environment.
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 // Describe the information an enquiry must contain and how its fields are cleaned.
 const enquirySchema = new mongoose.Schema({
@@ -100,6 +119,28 @@ app.post('/api/admin/login', (req, res) => {
   return res.json({ token: createAdminToken(username), expiresIn: 3600 });
 });
 
+// Upload one image to Cloudinary after checking the admin's JWT.
+app.post('/api/admin/upload', requireAdminToken, uploadImage.single('image'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'Please attach one image in the image field.' });
+  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    return res.status(503).json({ error: 'Image uploads are not configured.' });
+  }
+
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream({ folder: 'northline/enquiries' }, (error, uploadedImage) => {
+        if (error) return reject(error);
+        return resolve(uploadedImage);
+      });
+      stream.end(req.file.buffer);
+    });
+    return res.status(201).json({ url: result.secure_url });
+  } catch (error) {
+    console.error('Failed to upload image:', error.message);
+    return res.status(502).json({ error: 'Unable to upload the image right now.' });
+  }
+});
+
 // Return saved enquiries after the admin's bearer token has been checked.
 app.get('/api/admin/enquiries', requireAdminToken, async (_req, res) => {
   try {
@@ -152,6 +193,13 @@ app.post('/api/enquiries', async (req, res) => {
 
 // Turn malformed JSON and other request errors into clear responses.
 app.use((error, _req, res, _next) => {
+  if (error instanceof multer.MulterError) {
+    const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    return res.status(status).json({ error: status === 413 ? 'Image must be 5 MB or smaller.' : 'Please upload one image at a time.' });
+  }
+  if (error.message === 'Only image files are allowed.') {
+    return res.status(400).json({ error: error.message });
+  }
   if (error instanceof SyntaxError && 'body' in error) {
     return res.status(400).json({ error: 'Request body must be valid JSON.' });
   }
