@@ -1,57 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ArrowIcon from '../components/ArrowIcon.jsx';
-import residentialOne from '../assets/project-residential-1.jpg';
-import residentialTwo from '../assets/project-residential-2.jpg';
-import residentialThree from '../assets/project-residential-3.jpg';
-import villaOne from '../assets/project-villa-1.jpg';
-import villaTwo from '../assets/project-villa-2.jpg';
-import villaThree from '../assets/project-villa-3.jpg';
 
-const projects = [
-  {
-    category: 'Residential',
-    location: 'Portland, Oregon',
-    name: 'The Cedar House',
-    description: 'A warm, light-filled home made for family life.',
-    image: villaOne,
-  },
-  {
-    category: 'Luxury Villa',
-    location: 'Santa Barbara, California',
-    name: 'Modern Terrace Villa',
-    description: 'A contemporary villa built around a spacious outdoor terrace.',
-    image: residentialOne,
-  },
-  {
-    category: 'Residential',
-    location: 'Bend, Oregon',
-    name: 'Pine Ridge Home',
-    description: 'A modern home shaped around its woodland setting.',
-    image: villaTwo,
-  },
-  {
-    category: 'Luxury Villa',
-    location: 'Scottsdale, Arizona',
-    name: 'Desert Garden Villa',
-    description: 'An inviting villa with indoor and outdoor living.',
-    image: residentialTwo,
-  },
-  {
-    category: 'Residential',
-    location: 'Boise, Idaho',
-    name: 'Willow Creek House',
-    description: 'A practical family home with room to grow.',
-    image: villaThree,
-  },
-  {
-    category: 'Luxury Villa',
-    location: 'Palm Springs, California',
-    name: 'Sierra Vista Villa',
-    description: 'A bright, relaxed escape with thoughtful details.',
-    image: residentialThree,
-  },
-];
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const filters = ['All', 'Residential', 'Luxury Villa'];
 
@@ -59,12 +10,12 @@ const filters = ['All', 'Residential', 'Luxury Villa'];
 function ProjectCard({ project }) {
   return <article className="overflow-hidden border border-line bg-paper">
     <div className="aspect-[1.65] overflow-hidden bg-[#e9ede4]">
-      <img className="h-full w-full object-cover" src={project.image} alt={`${project.name} project`} />
+      <img className="h-full w-full object-cover" src={project.imageUrl} alt={`${project.title} project`} />
     </div>
     <div className="flex min-h-[245px] flex-col p-[25px] max-[760px]:min-h-0 max-[760px]:p-[22px]">
       <span className="mb-3 self-start bg-[#e9ede4] px-3 py-[6px] text-[10px] font-bold uppercase tracking-[.12em] text-green">{project.category}</span>
       <p className="mb-2 text-[11px] text-muted">{project.location}</p>
-      <h2 className="mb-2 font-display text-[21px] font-semibold leading-[1.25] tracking-[-.03em]">{project.name}</h2>
+      <h2 className="mb-2 font-display text-[21px] font-semibold leading-[1.25] tracking-[-.03em]">{project.title}</h2>
       <p className="mb-6 truncate text-[13px] leading-6 text-muted">{project.description}</p>
       <Link className="mt-auto inline-flex items-center gap-2 self-start border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/request-quote">Request a quote <ArrowIcon /></Link>
     </div>
@@ -74,6 +25,24 @@ function ProjectCard({ project }) {
 // Shows projects and lets visitors filter by category.
 export default function ProjectsPage() {
   const [activeFilter, setActiveFilter] = useState('All');
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  // Load project cards from the backend.
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/api/projects`)
+      .then((response) => {
+        if (!response.ok) throw new Error('Project request failed');
+        return response.json();
+      })
+      .then((result) => { if (active) setProjects(result.projects || []); })
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
   const visibleProjects = activeFilter === 'All'
     ? projects
     : projects.filter((project) => project.category === activeFilter);
@@ -102,7 +71,10 @@ export default function ProjectsPage() {
         </div>
       </div>
       <div className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
-        {visibleProjects.map((project) => <ProjectCard key={project.name} project={project} />)}
+        {loading && <p className="col-span-full py-8 text-sm text-muted">Loading projects...</p>}
+        {!loading && error && <p role="alert" className="col-span-full rounded border border-line bg-white px-5 py-6 text-sm text-muted">We couldn't load our projects right now. Please try again soon.</p>}
+        {!loading && !error && visibleProjects.length === 0 && <p className="col-span-full rounded border border-line bg-white px-5 py-6 text-sm text-muted">{projects.length === 0 ? 'Our projects are being updated. Please check back soon.' : 'There are no projects in this category yet.'}</p>}
+        {!loading && !error && visibleProjects.map((project) => <ProjectCard key={project._id || project.title} project={project} />)}
       </div>
     </section>
   </main>;

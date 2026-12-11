@@ -2,35 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero.jsx';
 import ArrowIcon from '../components/ArrowIcon.jsx';
-import cedarHouseImage from '../assets/project-villa-1.jpg';
-import pacificVillaImage from '../assets/project-residential-1.jpg';
-import pineRidgeImage from '../assets/project-villa-2.jpg';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
-
-const projects = [
-  {
-    category: 'Residential',
-    location: 'Portland, Oregon',
-    name: 'The Cedar House',
-    description: 'A warm, light-filled home made for family life.',
-    image: cedarHouseImage,
-  },
-  {
-    category: 'Luxury Villa',
-    location: 'Santa Barbara, California',
-    name: 'Modern Terrace Villa',
-    description: 'A contemporary villa built around a spacious outdoor terrace.',
-    image: pacificVillaImage,
-  },
-  {
-    category: 'Residential',
-    location: 'Bend, Oregon',
-    name: 'Pine Ridge Home',
-    description: 'A modern home shaped around its woodland setting.',
-    image: pineRidgeImage,
-  },
-];
 
 // Shows a service preview card.
 function ServiceCard({ service, index }) {
@@ -50,12 +23,12 @@ function ServiceCard({ service, index }) {
 function ProjectCard({ project }) {
   return <article className="overflow-hidden border border-line bg-paper">
     <div className="aspect-[1.65] overflow-hidden bg-[#e9ede4]">
-      <img className="h-full w-full object-cover" src={project.image} alt={`${project.name} project`} />
+      <img className="h-full w-full object-cover" src={project.imageUrl} alt={`${project.title} project`} />
     </div>
     <div className="min-h-[205px] p-[24px] max-[760px]:min-h-0 max-[760px]:p-[22px]">
       <span className="mb-3 inline-block bg-[#e9ede4] px-3 py-[6px] text-[10px] font-bold uppercase tracking-[.12em] text-green">{project.category}</span>
       <p className="mb-2 text-[11px] text-muted">{project.location}</p>
-      <h3 className="mb-2 font-display text-[20px] font-semibold leading-[1.25] tracking-[-.03em]">{project.name}</h3>
+      <h3 className="mb-2 font-display text-[20px] font-semibold leading-[1.25] tracking-[-.03em]">{project.title}</h3>
       <p className="m-0 truncate text-[13px] leading-6 text-muted">{project.description}</p>
     </div>
   </article>;
@@ -66,6 +39,9 @@ export default function HomePage() {
   const [services, setServices] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [servicesError, setServicesError] = useState(false);
+  const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState(false);
 
   // Load the latest service cards from the backend.
   useEffect(() => {
@@ -78,6 +54,20 @@ export default function HomePage() {
       .then((result) => { if (active) setServices(result.services || []); })
       .catch(() => { if (active) setServicesError(true); })
       .finally(() => { if (active) setServicesLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  // Load the latest project cards from the backend.
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/api/projects`)
+      .then((response) => {
+        if (!response.ok) throw new Error('Project request failed');
+        return response.json();
+      })
+      .then((result) => { if (active) setProjects(result.projects || []); })
+      .catch(() => { if (active) setProjectsError(true); })
+      .finally(() => { if (active) setProjectsLoading(false); });
     return () => { active = false; };
   }, []);
 
@@ -133,7 +123,10 @@ export default function HomePage() {
         <Link className="inline-flex items-center gap-1 border-b border-[#aebdb0] pb-[5px] text-[13px] font-bold text-green no-underline" to="/projects">View all projects <ArrowIcon /></Link>
       </div>
       <div className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
-        {projects.map((project) => <ProjectCard key={project.name} project={project} />)}
+        {projectsLoading && <p className="col-span-full py-8 text-sm text-muted">Loading projects...</p>}
+        {!projectsLoading && projectsError && <p role="alert" className="col-span-full rounded border border-line bg-paper px-5 py-6 text-sm text-muted">We couldn't load our projects right now. Please try again soon.</p>}
+        {!projectsLoading && !projectsError && projects.length === 0 && <p className="col-span-full rounded border border-line bg-paper px-5 py-6 text-sm text-muted">Our projects are being updated. Please check back soon.</p>}
+        {!projectsLoading && !projectsError && projects.slice(0, 3).map((project) => <ProjectCard key={project._id || project.title} project={project} />)}
       </div>
     </section>
 
