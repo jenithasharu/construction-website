@@ -46,6 +46,33 @@ const enquirySchema = new mongoose.Schema({
 // Create the database model used to save and validate enquiries.
 const Enquiry = mongoose.model('Enquiry', enquirySchema);
 
+// Describe a service shown on the public website and validate its main fields.
+const serviceSchema = new mongoose.Schema({
+  title: { type: String, required: [true, 'Title is required.'], trim: true, minlength: [2, 'Title must be at least 2 characters.'], maxlength: [120, 'Title must be 120 characters or fewer.'] },
+  description: { type: String, required: [true, 'Description is required.'], trim: true, minlength: [10, 'Description must be at least 10 characters.'], maxlength: [2000, 'Description must be 2000 characters or fewer.'] },
+  imageUrl: {
+    type: String,
+    required: [true, 'Image URL is required.'],
+    trim: true,
+    validate: {
+      validator: (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === 'http:' || url.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      },
+      message: 'Image URL must be a valid HTTP or HTTPS URL.',
+    },
+  },
+  order: { type: Number, required: [true, 'Order is required.'], min: [0, 'Order must be zero or greater.'], validate: { validator: Number.isInteger, message: 'Order must be a whole number.' } },
+  createdAt: { type: Date, default: Date.now },
+}, { versionKey: false });
+
+// Create the database model used to save and validate services.
+const Service = mongoose.model('Service', serviceSchema);
+
 // Hash a password with its stored salt so a login can be checked safely.
 function checkAdminPassword(password, storedHash) {
   const [algorithm, salt, expectedHex] = storedHash.split('$');
@@ -117,6 +144,77 @@ app.post('/api/admin/login', (req, res) => {
   }
 
   return res.json({ token: createAdminToken(username), expiresIn: 3600 });
+});
+
+// Return every service for the public website, in the order chosen by the admin.
+app.get('/api/services', async (_req, res) => {
+  try {
+    const services = await Service.find().sort({ order: 1, createdAt: 1 }).lean();
+    return res.json({ services });
+  } catch (error) {
+    console.error('Failed to load services:', error.message);
+    return res.status(500).json({ error: 'Unable to load services right now.' });
+  }
+});
+
+// Save one service after checking the admin's bearer token and the submitted fields.
+app.post('/api/admin/services', requireAdminToken, async (req, res) => {
+  const { title, description, imageUrl, order } = req.body ?? {};
+  try {
+    const service = await Service.create({ title, description, imageUrl, order });
+    return res.status(201).json({ message: 'Service created.', service });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) {
+      const details = error.errors ? Object.values(error.errors).map((item) => item.message) : [error.message];
+      return res.status(400).json({ error: 'Please correct the service fields.', details });
+    }
+    console.error('Failed to create service:', error.message);
+    return res.status(500).json({ error: 'Unable to create this service right now.' });
+  }
+});
+
+// Update the submitted service fields after checking the admin token and ID.
+app.put('/api/admin/services/:id', requireAdminToken, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: 'Service ID is invalid.' });
+  }
+
+  const allowedFields = ['title', 'description', 'imageUrl', 'order'];
+  const submittedFields = Object.keys(req.body ?? {}).filter((field) => allowedFields.includes(field));
+  if (submittedFields.length === 0) {
+    return res.status(400).json({ error: 'Provide at least one service field to update: title, description, imageUrl, or order.' });
+  }
+
+  try {
+    const service = await Service.findById(req.params.id);
+    if (!service) return res.status(404).json({ error: 'Service was not found.' });
+    for (const field of submittedFields) service[field] = req.body[field];
+    await service.save();
+    return res.json({ message: 'Service updated.', service });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) {
+      const details = error.errors ? Object.values(error.errors).map((item) => item.message) : [error.message];
+      return res.status(400).json({ error: 'Please correct the service fields.', details });
+    }
+    console.error('Failed to update service:', error.message);
+    return res.status(500).json({ error: 'Unable to update this service right now.' });
+  }
+});
+
+// Delete one service after checking the admin token and ID.
+app.delete('/api/admin/services/:id', requireAdminToken, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: 'Service ID is invalid.' });
+  }
+
+  try {
+    const service = await Service.findByIdAndDelete(req.params.id);
+    if (!service) return res.status(404).json({ error: 'Service was not found.' });
+    return res.json({ message: 'Service deleted.' });
+  } catch (error) {
+    console.error('Failed to delete service:', error.message);
+    return res.status(500).json({ error: 'Unable to delete this service right now.' });
+  }
 });
 
 // Upload one image to Cloudinary after checking the admin's JWT.
