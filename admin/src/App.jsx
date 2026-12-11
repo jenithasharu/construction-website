@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import EnquiriesPage from './pages/EnquiriesPage.jsx';
 import EnquiryDetailsPage from './pages/EnquiryDetailsPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
+import ProjectsPage from './pages/ProjectsPage.jsx';
 
 // Keep admin pages private and send visitors without a valid token to login.
 function ProtectedRoute({ children }) {
@@ -40,6 +41,7 @@ export default function App() {
       <Route path="/enquiries" element={<ProtectedRoute><EnquiriesPage onLogout={handleLogout} /></ProtectedRoute>} />
       <Route path="/enquiries/:id" element={<ProtectedRoute><EnquiryDetailsPage onLogout={handleLogout} /></ProtectedRoute>} />
       <Route path="/services" element={<ProtectedRoute><ServicesPage onLogout={handleLogout} /></ProtectedRoute>} />
+      <Route path="/projects" element={<ProtectedRoute><ProjectsPage onLogout={handleLogout} /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/enquiries" replace />} />
     </Routes>
   );
