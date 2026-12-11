@@ -73,6 +73,35 @@ const serviceSchema = new mongoose.Schema({
 // Create the database model used to save and validate services.
 const Service = mongoose.model('Service', serviceSchema);
 
+// Describe a finished project and validate the details shown on the website.
+const projectSchema = new mongoose.Schema({
+  title: { type: String, required: [true, 'Title is required.'], trim: true, minlength: [2, 'Title must be at least 2 characters.'], maxlength: [120, 'Title must be 120 characters or fewer.'] },
+  category: { type: String, required: [true, 'Category is required.'], enum: { values: ['Residential', 'Luxury Villa'], message: 'Category must be Residential or Luxury Villa.' } },
+  location: { type: String, required: [true, 'Location is required.'], trim: true, minlength: [2, 'Location must be at least 2 characters.'], maxlength: [160, 'Location must be 160 characters or fewer.'] },
+  description: { type: String, required: [true, 'Description is required.'], trim: true, minlength: [10, 'Description must be at least 10 characters.'], maxlength: [2000, 'Description must be 2000 characters or fewer.'] },
+  imageUrl: {
+    type: String,
+    required: [true, 'Image URL is required.'],
+    trim: true,
+    validate: {
+      validator: (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === 'http:' || url.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      },
+      message: 'Image URL must be a valid HTTP or HTTPS URL.',
+    },
+  },
+  order: { type: Number, required: [true, 'Order is required.'], min: [0, 'Order must be zero or greater.'], validate: { validator: Number.isInteger, message: 'Order must be a whole number.' } },
+  createdAt: { type: Date, default: Date.now },
+}, { versionKey: false });
+
+// Create the database model used to save and validate projects.
+const Project = mongoose.model('Project', projectSchema);
+
 // Hash a password with its stored salt so a login can be checked safely.
 function checkAdminPassword(password, storedHash) {
   const [algorithm, salt, expectedHex] = storedHash.split('$');
@@ -144,6 +173,77 @@ app.post('/api/admin/login', (req, res) => {
   }
 
   return res.json({ token: createAdminToken(username), expiresIn: 3600 });
+});
+
+// Return every project for the public website, in the order chosen by the admin.
+app.get('/api/projects', async (_req, res) => {
+  try {
+    const projects = await Project.find().sort({ order: 1, createdAt: 1 }).lean();
+    return res.json({ projects });
+  } catch (error) {
+    console.error('Failed to load projects:', error.message);
+    return res.status(500).json({ error: 'Unable to load projects right now.' });
+  }
+});
+
+// Save one project after checking the admin's bearer token and submitted fields.
+app.post('/api/admin/projects', requireAdminToken, async (req, res) => {
+  const { title, category, location, description, imageUrl, order } = req.body ?? {};
+  try {
+    const project = await Project.create({ title, category, location, description, imageUrl, order });
+    return res.status(201).json({ message: 'Project created.', project });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) {
+      const details = error.errors ? Object.values(error.errors).map((item) => item.message) : [error.message];
+      return res.status(400).json({ error: 'Please correct the project fields.', details });
+    }
+    console.error('Failed to create project:', error.message);
+    return res.status(500).json({ error: 'Unable to create this project right now.' });
+  }
+});
+
+// Update submitted project fields after checking the admin token and project ID.
+app.put('/api/admin/projects/:id', requireAdminToken, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: 'Project ID is invalid.' });
+  }
+
+  const allowedFields = ['title', 'category', 'location', 'description', 'imageUrl', 'order'];
+  const submittedFields = Object.keys(req.body ?? {}).filter((field) => allowedFields.includes(field));
+  if (submittedFields.length === 0) {
+    return res.status(400).json({ error: 'Provide at least one project field to update: title, category, location, description, imageUrl, or order.' });
+  }
+
+  try {
+    const project = await Project.findById(req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project was not found.' });
+    for (const field of submittedFields) project[field] = req.body[field];
+    await project.save();
+    return res.json({ message: 'Project updated.', project });
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError || error instanceof mongoose.Error.CastError) {
+      const details = error.errors ? Object.values(error.errors).map((item) => item.message) : [error.message];
+      return res.status(400).json({ error: 'Please correct the project fields.', details });
+    }
+    console.error('Failed to update project:', error.message);
+    return res.status(500).json({ error: 'Unable to update this project right now.' });
+  }
+});
+
+// Delete one project after checking the admin token and project ID.
+app.delete('/api/admin/projects/:id', requireAdminToken, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: 'Project ID is invalid.' });
+  }
+
+  try {
+    const project = await Project.findByIdAndDelete(req.params.id);
+    if (!project) return res.status(404).json({ error: 'Project was not found.' });
+    return res.json({ message: 'Project deleted.' });
+  } catch (error) {
+    console.error('Failed to delete project:', error.message);
+    return res.status(500).json({ error: 'Unable to delete this project right now.' });
+  }
 });
 
 // Return every service for the public website, in the order chosen by the admin.
