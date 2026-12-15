@@ -25,10 +25,10 @@ export default function DashboardLayout({ children, onLogout }) {
   const navClass = ({ isActive }) => `flex items-center rounded-xl px-4 py-3 text-sm font-semibold no-underline transition ${isActive ? 'bg-lime/60 text-green' : 'text-muted hover:bg-white hover:text-ink'}`;
 
   return (
-    <div className="min-h-screen bg-paper md:flex">
+    <div className="min-h-screen bg-paper md:flex md:h-screen md:overflow-hidden">
       {menuOpen && <button aria-label="Close menu" className="fixed inset-0 z-20 bg-ink/30 md:hidden" onClick={() => setMenuOpen(false)} />}
 
-      <aside className={`${menuOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-line bg-white p-5 transition-transform md:static md:translate-x-0`}>
+      <aside className={`${menuOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-line bg-white p-5 transition-transform md:fixed md:translate-x-0`}>
         <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="mb-10 flex items-center gap-3 px-2 no-underline">
           <span className="grid size-10 place-items-center rounded-full bg-green text-sm font-bold tracking-widest text-white">N</span>
           <span>
@@ -47,7 +47,7 @@ export default function DashboardLayout({ children, onLogout }) {
         <button onClick={onLogout} className="mt-auto rounded-xl px-4 py-3 text-left text-sm font-semibold text-muted transition hover:bg-paper hover:text-green">Logout</button>
       </aside>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 md:ml-72 md:h-screen md:overflow-y-auto">
         <header className="sticky top-0 z-10 flex min-h-20 items-center justify-between gap-4 border-b border-line bg-paper/95 px-5 backdrop-blur sm:px-8">
           <div className="flex items-center gap-3">
             <button aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className="grid size-10 place-items-center rounded-xl border border-line text-green md:hidden">
