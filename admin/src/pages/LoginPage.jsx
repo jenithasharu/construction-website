@@ -7,6 +7,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -49,7 +50,31 @@ export default function LoginPage() {
           <input id="username" autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} className="mb-5 w-full rounded-xl border border-line bg-paper/50 px-4 py-3 outline-none transition placeholder:text-muted/70 focus:border-green focus:ring-2 focus:ring-green/10" placeholder="Enter your username" />
 
           <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-line bg-paper/50 px-4 py-3 outline-none transition placeholder:text-muted/70 focus:border-green focus:ring-2 focus:ring-green/10" placeholder="Enter your password" />
+          <div className="relative">
+            <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-line bg-paper/50 px-4 py-3 pr-12 outline-none transition placeholder:text-muted/70 focus:border-green focus:ring-2 focus:ring-green/10" placeholder="Enter your password" />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted transition hover:text-green"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+                {showPassword ? (
+                  <>
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                    <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.3 4.5 9 7-.3 1.1-1.2 2.6-2.6 3.9M6.2 6.2C4.4 7.4 3.3 9.3 3 12c.7 2.5 4 7 9 7 1 0 2-.2 2.9-.5" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M2.5 12s3.3-7 9.5-7 9.5 7 9.5 7-3.3 7-9.5 7-9.5-7-9.5-7z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
 
           {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           <button disabled={busy} className="mt-7 w-full rounded-full bg-green px-5 py-3.5 font-semibold text-white transition hover:bg-green-dark disabled:cursor-wait disabled:opacity-65">

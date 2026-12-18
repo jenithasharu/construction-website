@@ -19,3 +19,6 @@
   button { cursor: pointer; }
   a { color: inherit; }
 }
+
+input[type='password']::-ms-reveal,
+input[type='text']::-ms-reveal { display: none; }
