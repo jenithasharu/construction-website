@@ -10,7 +10,7 @@ function Brand() {
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
-  return <header className="relative z-[2] flex h-[84px] items-center justify-between border-b border-[rgba(32,41,35,.08)] bg-paper px-[max(5vw,24px)] max-[760px]:h-[70px] max-[760px]:px-[22px]">
+  return <header className="sticky top-0 z-20 flex h-[84px] items-center justify-between border-b border-[rgba(32,41,35,.08)] bg-paper/95 px-[max(5vw,24px)] backdrop-blur max-[760px]:h-[70px] max-[760px]:px-[22px]">
     <Brand />
     <button className="hidden rounded-[3px] border border-line bg-transparent px-[11px] py-[7px] text-[12px] text-ink max-[760px]:block" type="button" aria-expanded={menuOpen} aria-controls="primary-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button>
     <nav id="primary-nav" className={`relative flex items-center gap-[36px] max-[760px]:absolute max-[760px]:top-[69px] max-[760px]:left-0 max-[760px]:right-0 max-[760px]:hidden max-[760px]:items-stretch max-[760px]:gap-[17px] max-[760px]:border-b max-[760px]:border-line max-[760px]:bg-paper max-[760px]:px-[22px] max-[760px]:pt-[18px] max-[760px]:pb-[22px] ${menuOpen ? 'max-[760px]:!flex max-[760px]:flex-col' : ''}`} aria-label="Main navigation">
